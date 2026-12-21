@@ -73,7 +73,9 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("(function(){return JSON.stringify(Array.from(document.querySelectorAll('a[href]')).map(a=>({t:(a.innerText||a.title||'').trim(),u:a.href})).filter(x=>x.t&&/^https?:/.test(x.u)).slice(0,300));})()", value -> {
             try {
                 String json = value == null ? "[]" : value;
-                org.json.JSONArray arr = new org.json.JSONArray(org.json.JSONTokener.stringToValue(json).toString());
+                Object decoded = new org.json.JSONTokener(json).nextValue();
+                String arrayJson = decoded instanceof String ? (String) decoded : json;
+                org.json.JSONArray arr = new org.json.JSONArray(arrayJson);
                 List<PageLink> links = new ArrayList<>();
                 for (int i=0;i<arr.length();i++) {
                     org.json.JSONObject o = arr.getJSONObject(i);
