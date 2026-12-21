@@ -93,8 +93,10 @@ public class MainActivity extends Activity {
     private void extractCurrentPage() {
         web.evaluateJavascript("(function(){var e=document.querySelector('article, main, #content, .content, .chapter-content, .read-content');return (e||document.body).innerText||'';})()", value -> {
             String text = value == null ? "" : value;
-            try { pendingText = new org.json.JSONArray("[" + text + "]").getString(0).trim(); }
-            catch (Exception e) { pendingText = text.replace("\\n", "\n").replace("\\"", "\""); }
+            try {
+                Object decoded = new org.json.JSONTokener(text).nextValue();
+                pendingText = decoded instanceof String ? ((String) decoded).trim() : text.trim();
+            } catch (Exception e) { pendingText = text.trim(); }
             if (pendingText.length() < 80) { toast("提取内容较少，可能需要适配该网站"); return; }
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
